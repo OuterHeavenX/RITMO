@@ -213,6 +213,7 @@ dialog::backdrop{background:#05020bb8}
 .menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:8px;font-weight:700}
 .menu button:hover{background:var(--line)}.menu button.bad{color:#ff8a98}
 .toast{position:fixed;z-index:30;left:50%;transform:translateX(-50%);bottom:calc(var(--bar) + env(safe-area-inset-bottom) + 14px);background:var(--text);color:#130c1c;border-radius:12px;padding:10px 15px;font-weight:700;display:flex;gap:14px;align-items:center;width:max-content;max-width:92vw}
+.toast:not(:has(button)){pointer-events:none}
 .toast button{font-weight:700;text-decoration:underline}
 
 @media(max-width:480px){.top .icon#redo{display:none}.ghost{padding:0 11px}.logo{font-size:25px}.tools{gap:6px}.tools .toggle{padding:0 8px}#bars button{min-width:27px;padding:0}#strength button{min-width:29px}.rec{padding:0 10px}#click{display:none}.seg button{padding:0 8px}#strength button{font-size:0}#strength i{margin:0;width:11px}.dale{padding:0 10px}}
