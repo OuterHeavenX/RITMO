@@ -1,24 +1,125 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="RITMO"><meta name="theme-color" content="#101014"><link rel="apple-touch-icon" sizes="180x180" href="./ritmo-180.png"><link rel="icon" href="./ritmo-192.png"><link rel="manifest" href="./manifest.webmanifest"><title>RITMO 3.1</title>
-<style>
-*{box-sizing:border-box}body{margin:auto;background:#101014;color:#f6f5fa;font:15px Arial;max-width:1060px;padding:3vw;user-select:none}header,nav,section,footer,article{display:flex;align-items:center;gap:12px}header,section{justify-content:space-between}h1{font:bold italic 34px Arial;letter-spacing:-2px;margin:0}i{color:#cbfa63}button,select,input{font:inherit;color:inherit;background:#27272f;border:1px solid #393942;border-radius:9px;padding:12px;cursor:pointer;touch-action:manipulation}button:hover{filter:brightness(1.2)}small,section,footer{font: bold 12px monospace;letter-spacing:1px;color:#aaaab9}nav{margin:24px 0;background:#1b1b21;padding:15px;border-radius:15px;flex-wrap:wrap}nav button{min-width:100px;font-weight:bold}#play{background:#c6fa68;color:#161811}#rec{color:#ff777e}#rec.on{background:#ef4658;color:white}select{flex:1;min-width:135px}input[type=number]{width:70px;font-weight:bold;padding:11px 5px;text-align:center}main{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0 22px}main button{text-align:left;position:relative;overflow:hidden;touch-action:none;background:linear-gradient(150deg,color-mix(in srgb,var(--c) 19%,#202028),#202026);border-color:color-mix(in srgb,var(--c) 36%,#242429);box-shadow:0 4px #08080b;padding:12px 16px;font-weight:bold}svg{display:block;width:100%;height:42px;color:var(--c);margin:6px 0}main small{color:var(--c)}main button.hot,main button:active{background:var(--c);color:#101015}button.hot *{color:#141418}section button{padding:8px 12px}#steps{display:grid;grid-template-columns:repeat(16,1fr);gap:5px;margin:12px 0 20px}#steps button{padding:15px 0;font:12px monospace}#steps button:nth-child(8n+1),#steps button:nth-child(8n+2),#steps button:nth-child(8n+3),#steps button:nth-child(8n+4){background:#393941}#steps button.on{background:var(--c);color:#111}#steps button.now{outline:2px solid white}footer{border-top:1px solid #33333a;padding:18px 0;flex-wrap:wrap}label{flex:1;display:flex;align-items:center;gap:8px}input[type=range]{padding:0;width:100%;min-width:55px;accent-color:#c6fa68}#msg{font:13px Arial;color:#bbbaca;letter-spacing:0}article{gap:6px}dialog{background:#19191e;color:white;border:1px solid #444;border-radius:16px;width:min(400px,94%)}dialog::backdrop{background:#000a}dialog button{margin:5px}#list button{display:block;width:95%;overflow-wrap:anywhere}
-@media(max-width:650px){body{padding:16px 10px}nav{gap:6px;margin:14px 0;padding:9px}nav button{flex:1;min-width:42%;padding:10px}main{gap:6px;margin-bottom:16px}main button{font-size:12px;padding:7px 4px;text-align:center}svg{height:26px;margin:3px 0}small,section,footer{font-size:10px}h1{font-size:27px}#steps{grid-template-columns:repeat(8,1fr);gap:4px;margin-bottom:10px}#steps button{padding:10px 0}footer{padding:12px 0}footer label{min-width:44%}header button{padding:10px;font-size:13px}section{gap:4px}section button{padding:9px}#msg{font-size:11px}}
-nav{margin:12px 0}main button{padding:9px}svg{height:30px}details{padding:12px 0;border-bottom:1px solid #38383f}summary{cursor:pointer;color:#cbfa63;font-weight:bold}#sections,#quick{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}#sections button,#quick button{font-size:13px;padding:10px;flex:auto}.active{background:#cbfa63;color:#141419}.queued{outline:2px solid #ff9968}#mix{display:grid;grid-template-columns:repeat(auto-fit,minmax(245px,1fr));gap:6px}#mix article{background:#1e1e24;padding:6px;font-size:12px}#mix span{width:80px}#mix button{padding:7px}#mix input{width:24%;min-width:32px}#steps{margin-bottom:7px}#info{font-size:13px;color:#c6c5d1}a{color:#c6fa68}#pages{display:flex;gap:5px;margin-bottom:12px}#pages button{padding:8px 13px}#pages select{margin-left:auto;flex:none;padding:5px;min-width:74px}input[type=file]{display:block;width:100%}#bank button{display:block;margin:8px 0;width:100%}#newName{max-width:65%}#track{letter-spacing:0}button:disabled{opacity:.6}small{letter-spacing:0}body{padding-top:14px}#notice{color:#ffb47d;font-size:13px} @media(max-width:650px){main button{padding:6px 1px}svg{height:20px}#sections button{padding:8px 6px}#quick button{font-size:12px;padding:9px 4px}nav{margin:6px 0}main{margin:8px 0 12px}select,input{font-size:16px}}
-#grid{display:grid;grid-template-columns:85px repeat(16,minmax(0,1fr));gap:3px;max-height:49vh;overflow:auto;margin:8px 0}#grid button{padding:0;min-height:34px;font-size:12px;border-radius:5px;border:none;color:var(--c);touch-action:manipulation}#grid button:nth-child(17n+2),#grid button:nth-child(17n+6),#grid button:nth-child(17n+10),#grid button:nth-child(17n+14){border-left:2px solid #ffffff30}#grid .lit{background:color-mix(in srgb,var(--c) var(--a),#20202a)}#grid .now{box-shadow:inset 0 0 0 2px white}#grid small{text-align:center;position:sticky;top:0;background:#101014;z-index:1;padding:5px 0}#grid .chosen{background:#41414a}#tabs,#line{display:flex;gap:5px;flex-wrap:wrap;margin:8px 0}#tabs button,#line button,details button{padding:9px;font-size:13px}#tabs button{flex:auto}#chain{width:100%;margin:8px 0}audio{width:100%}main[hidden],#grid[hidden]{display:none}#mix article{flex-wrap:wrap}#mix label{font-size:11px}#mix label input{flex:1}#mix span{width:72px}#steps{display:none}#pages{flex-wrap:wrap}#pages button{padding:8px}#quick button{padding:10px 5px}#grid button:first-of-type{font-weight:bold} @media(max-width:620px){#grid{grid-template-columns:67px repeat(16,minmax(0,1fr));gap:2px}#grid button{font-size:10px;min-height:33px}#grid small{font-size:9px}#grid button:nth-child(17n+2){border:0}#tabs button{font-size:12px}#quick button{font-size:11px}}
-</style>
-<header><h1><i>///</i> RITMO <small>3.1</small></h1><article><button id=library>My beats</button><button id=save>Save +</button></article></header>
-<section style="margin-top:12px"><span id=source>Studio kit · 150 BPM</span><button id=importKit>Import kit</button><input hidden id=pack style="display:none" type=file></section><div id=quick></div>
-<nav><select id=preset aria-label="Loop library"></select><article><input id=bpm aria-label=Tempo type=number min=50 max=230 value=154><small>BPM</small></article><button id=play>▶ Play</button><button id=rec>● Record</button></nav>
-<section><span id=position>VERSE</span><span id=msg>Loading kit…</span></section>
-<div id=sections></div><div id=notice role=status></div>
-<div id=tabs><button id=sequence class=active>Steps</button><button id=pads>Pads</button><button id=strength>Hit · 100%</button><button id=follow>Follow</button></div>
-<div id=grid></div><main hidden></main>
-<section><span id=track></span><article><button id=undo>↶ Undo</button><button id=clearPad>Clear pad</button></article></section>
-<div id=steps></div><div id=pages><select id=lengthMenu aria-label="Loop length"><option>32</option><option selected>64</option></select></div>
-<details><summary>Song · arrange sections</summary><p>Tap sections below to build a song. Tap a numbered block to remove it. Start plays the list once.</p><div id=add></div><div id=line></div><button id=run>▶ Start song</button> <button id=wipe>Clear song</button></details>
-<details id=comparison hidden><summary>Listen to the source loop</summary><p id=refname></p><audio id=ref controls loop preload=none></audio><p>Low drum, knock, slap and scrape are estimated slices from the mixes. Some instruments overlap. Other pads use the sample kit. Tempo changes move the hits without changing their pitch.</p></details>
-<footer></footer><button id=bounce>Export loop WAV</button> <a id=result hidden>Download WAV</a>
-<details><summary>Mixer · level / pan / mute / solo</summary><div id=mix></div></details>
-<details><summary>Custom samples · güira &amp; tambora</summary><p id=info>Imported kits use slices on 01–04, 08 and optionally 13. Other presets use güiro and tumba. Load short dry hits for each pad. Try metal güira down and up strokes on pads 04 and 08, and tambora open, stick and slap on 01–03. Tap a pad to select it. Up to six files per pad, softest first (4 or 6 files use alternating pairs at each level). Samples apply across all beats on this browser.</p><p id=target></p><input type=file multiple accept="audio/*" id=upload><button id=reset>Restore selected pad</button></details>
-<p><small>RITMO 3.1 · TimGM6mb sample kit · <a href="CREDITS.txt">Credits</a> · <a href="COPYING.txt">GPL v2</a></small></p>
-<dialog id=dlg><section>MY BEATS<button id=closeDlg>Close</button></section><p>Saved in this browser</p><input id=newName placeholder="Beat name"><button id=keep>Save</button><div id=bank></div></dialog>
-<script src="studio.js?v=31"></script></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RITMO · Caribbean beat machine</title>
+<meta name="description" content="Make merengue, bachata, dembow, salsa, cumbia and soca beats with real Caribbean percussion.">
+<meta name="theme-color" content="#0c0812">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="RITMO">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" sizes="180x180" href="./ritmo-180.png">
+<link rel="icon" href="./ritmo-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="preload" href="fonts/kanit-latin-800-italic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/app.css?v=40">
+<script type="module" src="js/app.js?v=40"></script>
+</head>
+<body>
+<header class="top">
+  <h1 class="logo"><i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>RITMO</h1>
+  <button id="beatName" class="beat-name" title="Save or rename this beat"></button>
+  <div class="top-actions">
+    <button id="undo" class="icon" aria-label="Undo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M8.5 5 4 9.5l4.5 4.5M4.5 9.5H14a5.25 5.25 0 0 1 0 10.5H9"/></svg></button>
+    <button id="redo" class="icon" aria-label="Redo" title="Redo (Ctrl+Shift+Z)"><svg viewBox="0 0 24 24"><path d="M15.5 5 20 9.5 15.5 14M19.5 9.5H10a5.25 5.25 0 0 0 0 10.5h5"/></svg></button>
+    <button id="openBeats" class="ghost">My beats</button>
+    <button id="openShare" class="ghost">Export</button>
+  </div>
+</header>
+
+<section class="genres" id="genres" aria-label="Preset beats"></section>
+
+<section class="patterns" aria-label="Patterns">
+  <div id="patChips" class="chips"></div>
+</section>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Views">
+  <button role="tab" data-view="steps">Steps</button>
+  <button role="tab" data-view="pads">Pads</button>
+  <button role="tab" data-view="song">Song</button>
+  <button role="tab" data-view="mix">Mix</button>
+</nav>
+
+<div class="work">
+  <main>
+    <section id="v-steps" role="tabpanel" aria-label="Steps">
+      <div class="tools">
+        <div id="bars" class="seg" role="group" aria-label="Bar"></div>
+        <button id="follow" class="toggle" title="Turn pages with the playhead">Follow</button>
+        <div id="strength" class="seg" role="group" aria-label="Hit strength"></div>
+        <button id="dale" class="dale" title="Add a random variation to this pattern">¡Dale!</button>
+      </div>
+      <div class="grid" id="grid"></div>
+      <button id="addTrack" class="add-track">+ Add a sound</button>
+    </section>
+    <section id="v-pads" role="tabpanel" aria-label="Pads" hidden>
+      <div class="tools"><div id="padMode" class="seg" role="group" aria-label="Pad mode"></div><p id="padHint" class="hint"></p></div>
+      <div id="padGrid" class="pads"></div>
+      <div class="fx-row" id="fxRow" aria-label="Performance effects, hold to use"></div>
+    </section>
+    <section id="v-song" role="tabpanel" aria-label="Song" hidden>
+      <div class="tools"><button id="playSong" class="primary">Play song</button><button id="autoSong" class="ghost">Arrange for me</button><button id="clearSong" class="ghost">Clear</button><p id="songLen" class="hint"></p></div>
+      <div id="songLine" class="song-line"></div>
+      <h2 class="sub">Tap a pattern to add it</h2>
+      <div id="songAdd" class="chips wrap"></div>
+    </section>
+    <section id="v-mix" role="tabpanel" aria-label="Mix" hidden>
+      <div class="mix-cols">
+        <div><h2 class="sub">Master</h2><div id="master" class="sliders"></div></div>
+        <div><h2 class="sub">Groove &amp; key</h2><div id="groove" class="sliders"></div></div>
+      </div>
+      <h2 class="sub">Tracks</h2>
+      <div id="strips" class="strips"></div>
+    </section>
+  </main>
+  <aside id="inspector" class="inspector" aria-label="Selected sound"></aside>
+</div>
+
+<footer class="credits">RITMO 4 · <a href="CREDITS.txt">Credits</a></footer>
+
+<section class="transport" aria-label="Transport">
+  <button id="play" class="play" aria-label="Play"><svg viewBox="0 0 24 24" class="i-play"><path d="M7 4.5v15l12.5-7.5z"/></svg><svg viewBox="0 0 24 24" class="i-stop"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg></button>
+  <button id="rec" class="rec" aria-pressed="false" title="Record pads into the pattern (Shift+R)"><span></span>Rec</button>
+  <div class="tempo">
+    <button id="bpmDown" aria-label="Slower">−</button>
+    <label><input id="bpm" type="text" inputmode="numeric" maxlength="3" aria-label="Tempo in BPM"><small>BPM</small></label>
+    <button id="bpmUp" aria-label="Faster">+</button>
+  </div>
+  <button id="tapTempo" class="tap">Tap</button>
+  <button id="click" class="tap" aria-pressed="false">Click</button>
+  <div class="status"><b id="now">Ready</b><div class="leds" id="leds" aria-hidden="true"><i></i><i></i><i></i><i></i></div></div>
+  <div class="desk-only" id="deskGroove"></div>
+  <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden></div>
+<div id="menu" class="menu" role="menu" hidden></div>
+
+<dialog id="soundDlg" class="sheet">
+  <header><h2 id="soundTitle">Add a sound</h2><button class="close" aria-label="Close">×</button></header>
+  <div id="famChips" class="chips"></div>
+  <div id="soundList" class="sound-list"></div>
+  <footer><label class="ghost file">Upload your own<input id="upload" type="file" accept="audio/*" multiple></label><button id="useSound" class="primary" disabled>Add</button></footer>
+</dialog>
+
+<dialog id="beatsDlg" class="sheet">
+  <header><h2>My beats</h2><button class="close" aria-label="Close">×</button></header>
+  <form id="saveForm" method="dialog"><input id="saveName" maxlength="40" placeholder="Name this beat" aria-label="Beat name" autocomplete="off"><button class="primary">Save</button></form>
+  <div id="beatList" class="beat-list"></div>
+  <footer><label class="ghost file">Open a beat file<input id="openFile" type="file" accept=".json,application/json"></label></footer>
+</dialog>
+
+<dialog id="shareDlg" class="sheet">
+  <header><h2>Export</h2><button class="close" aria-label="Close">×</button></header>
+  <div class="export">
+    <button id="xLoop"><b>Loop as WAV</b><span></span></button>
+    <button id="xSong"><b>Song as WAV</b><span></span></button>
+    <button id="xLink"><b>Copy share link</b><span>Anyone who opens it can play and remix this beat. Uploaded sounds are not included.</span></button>
+    <button id="xFile"><b>Beat file</b><span>Move this beat to another device or keep a backup.</span></button>
+  </div>
+</dialog>
+<noscript>RITMO needs JavaScript to make noise.</noscript>
+</body>
+</html>

@@ -1,1 +1,14 @@
-{"name":"RITMO Beat Studio","short_name":"RITMO","start_url":"./","scope":"./","display":"standalone","background_color":"#101014","theme_color":"#101014","icons":[{"src":"./ritmo-192.png","sizes":"192x192","type":"image/png"},{"src":"./ritmo-512.png","sizes":"512x512","type":"image/png"}]}
+{
+  "name": "RITMO Beat Machine",
+  "short_name": "RITMO",
+  "description": "Make merengue, bachata, dembow, salsa, soca and more, step by step.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0c0812",
+  "theme_color": "#0c0812",
+  "icons": [
+    { "src": "./ritmo-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "./ritmo-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
