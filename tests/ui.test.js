@@ -55,6 +55,7 @@ const S = {
   async pads(p) {
     // a hand-played hit must reach the speakers without waiting for anything
     await p.click('#tabs [data-view=pads]'); await p.waitForFunction(() => ritmo.player.ctx?.state === 'running', null, { timeout: 3000 });   // audio is ready before the first pad
+    await p.evaluate(async () => { const { isLoaded } = await import('./js/engine.js'), end = Date.now() + 5000; while (!ritmo.store.beat.tracks.every(t => isLoaded(t.snd))) { if (Date.now() > end) throw Error('sounds never loaded'); await new Promise(r => setTimeout(r, 20)); } });   // they may still be downloading
     const sync = await p.evaluate(() => { let n = 0; const o = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (...a) { n++; return o.apply(this, a); }; const pads = [...document.querySelectorAll('.pad:not(.empty)')], r = pads.map(e => { n = 0; e.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true, cancelable: true })); return n; }); AudioBufferSourceNode.prototype.start = o; return r; }); assert(sync.every(n => n === 1), `sound starts inside the touch event ${sync}`);
     const delay = await p.evaluate(async () => {
       const { Graph } = await import('./js/engine.js'), b = ritmo.build('merengue'), out = {}; b.master.room = 0; b.tracks.forEach(t => { t.room = t.echo = 0; });
