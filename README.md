@@ -30,7 +30,7 @@ There is no build step. Serve the folder over HTTP and open it.
 | `samples/` | 107 one-shot sounds |
 | `tools/` | The scripts that made the sounds |
 
-To test, serve the folder on port 8123 and run `node tests/ui.test.js` (needs Playwright). Add `edit`, `touch`, `storage` or `play` to run one suite.
+To test, serve the folder on port 8123 and run `node tests/ui.test.js` (needs Playwright). Add `edit`, `touch`, `storage`, `pads` or `play` to run one suite.
 
 To rebuild the synthesised sounds, run `python3 tools/synth_samples.py samples/`. `tools/extract_samples.py` cuts single hits out of the four practice recordings, which are not in this repository.
 

@@ -21,7 +21,7 @@ const level = () => STRENGTH[ui.strength][1];
 
 // ---------- toast and menu ----------
 let toastTimer;
-function toast(text, action, fn) { const t = $('toast'); t.replaceChildren(h('span', {}, text)); if (action) t.append(h('button', { onclick: () => { t.hidden = true; fn(); } }, action)); t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, action ? 5000 : 2600); }
+function toast(text, action, fn) { const t = $('toast'); t.replaceChildren(h('span', {}, text)); if (action) t.append(h('button', { onclick: () => { t.hidden = true; fn(); } }, action)); t.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, action ? 5000 : Math.max(2600, text.length * 55)); }
 function menu(anchor, items) {
   const m = $('menu'); m.replaceChildren(...items.filter(Boolean).map(([label, fn, bad]) => h(`button${bad ? '.bad' : ''}`, { role: 'menuitem', onclick: () => { m.hidden = true; fn(); } }, label))); m.hidden = false;
   const a = anchor.getBoundingClientRect(), b = m.getBoundingClientRect(); m.style.left = `${Math.max(8, Math.min(innerWidth - b.width - 8, a.right - b.width))}px`; m.style.top = `${a.bottom + b.height + 8 > innerHeight ? Math.max(8, a.top - b.height - 6) : a.bottom + 6}px`; m.querySelector('button')?.focus({ preventScroll: true });
@@ -196,13 +196,27 @@ function drawPads() {
     p.onpointerdown = e => { e.preventDefault(); playPad(k); }; p.onclick = e => { if (e.detail === 0) playPad(k); }; pads[k] = p; return p;
   }));
 }
-function playPad(k) { if (!pads[k]) return; const i = ui.notes && isTone(ui.sel) ? ui.sel : k; flash(pads[k]); if (i !== ui.sel) { pads[ui.sel]?.classList.remove('sel'); pads[k].classList.add('sel'); select(i); } tapTrack(i, level(), ui.notes && isTone(i) ? [padNotes[k]] : null); }
+function warnSlow() {   // once, and as a message, so the pads never move under your fingers
+  const ms = player.deviceDelay; if (ms < 120 || warnSlow.done) return; warnSlow.done = true;
+  toast(`Your speaker or headphones add about ${ms} ms. Bluetooth is slow for pads: try wired or the built-in speaker.`);
+}
+let redraw, hintTimer;
+function playPad(k) {
+  if (!pads[k]) return; const i = ui.notes && isTone(ui.sel) ? ui.sel : k; tapTrack(i, level(), ui.notes && isTone(i) ? [padNotes[k]] : null); flash(pads[k]);   // sound first, drawing after
+  if (i !== ui.sel) { pads[ui.sel]?.classList.remove('sel'); pads[k].classList.add('sel'); ui.sel = i; clearTimeout(redraw); redraw = setTimeout(() => { paint(); drawInspector(); }, 250); }
+  clearTimeout(hintTimer); hintTimer = setTimeout(warnSlow, 400);
+}
 function flash(el) { if (!el) return; el.classList.add('hit'); clearTimeout(el.t); el.t = setTimeout(() => el.classList.remove('hit'), 90); }
 let recMarked = false;
-async function tapTrack(i, vel, notes) {
-  const t = beat().tracks[i]; if (!t) return; if (!player.ctx || player.ctx.state !== 'running') await player.unlock(); try { await loadSound(t.snd); } catch { toast(`${sound(t.snd).name} could not be loaded`); return; } player.apply();
-  let spot; const ns = notes || [isTone(i) ? 12 * (sound(t.snd).base >= 48) : 0]; ns.forEach(n => { spot = player.hit(i, vel, n) || spot; }); if (!spot) return;
-  if (!recMarked) { store.mark(); recMarked = true; } const p = beat().pats[spot.pat], r = p.d[i]; r.s[spot.j] = vel; if (isTone(i)) r.n[spot.j] = [...new Set([...(sound(t.snd).mono ? [] : r.n[spot.j] || []), ...ns])]; store.changed('steps');
+let repaint;
+function tapTrack(i, vel, notes) {
+  const t = beat().tracks[i]; if (!t) return; const go = () => strike(i, vel, notes); if (player.hot(t.snd)) return go();
+  return player.unlock().then(() => loadSound(t.snd)).then(go, () => toast(`${sound(t.snd).name} could not be loaded`));
+}
+function strike(i, vel, notes) {
+  const t = beat().tracks[i]; if (!t) return; let spot; const ns = notes || [isTone(i) ? 12 * (sound(t.snd).base >= 48) : 0]; ns.forEach(n => { spot = player.hit(i, vel, n) || spot; }); if (!spot) return;
+  if (!recMarked) { store.mark(); recMarked = true; } const p = beat().pats[spot.pat], r = p.d[i]; r.s[spot.j] = vel; if (isTone(i)) r.n[spot.j] = [...new Set([...(sound(t.snd).mono ? [] : r.n[spot.j] || []), ...ns])];
+  clearTimeout(repaint); repaint = setTimeout(() => store.changed('steps'), 0);
 }
 const FX = [['filter', 'Filter'], ['echo', 'Echo'], ['roll', 'Repique'], ['cut', 'Corte']];
 $('fxRow').replaceChildren(...FX.map(([id, name]) => { const b = h('button', { title: 'Hold' }, name), set = on => { b.classList.toggle('on', on); player.fx(id, on); }; b.onpointerdown = e => { e.preventDefault(); b.setPointerCapture(e.pointerId); set(true); }; b.onpointerup = b.onpointercancel = () => set(false); b.onkeydown = e => { if (e.key === 'Enter' && !e.repeat) set(true); }; b.onkeyup = b.onblur = () => set(false); b.oncontextmenu = e => e.preventDefault(); return b; }));
@@ -237,7 +251,8 @@ function drawDesk() { $('deskGroove').replaceChildren(grooveSlider('Swing', 'swi
 function show(v) {
   ui.view = v; for (const t of $('tabs').children) t.setAttribute('aria-selected', t.dataset.view === v); for (const k of ['steps', 'pads', 'song', 'mix']) $(`v-${k}`).hidden = k !== v; if (v === 'pads') drawPads(); if (v === 'song') drawSong(); if (v === 'mix') drawMix(); drawInspector();
 }
-$('tabs').onclick = e => { if (e.target.dataset.view) show(e.target.dataset.view); };
+$('tabs').onclick = e => { if (!e.target.dataset.view) return; show(e.target.dataset.view); if (ui.view === 'pads') player.unlock().catch(() => 0); };   // start audio before the first pad is hit
+document.addEventListener('visibilitychange', () => { if (!document.hidden && player.ctx && player.ctx.state !== 'running') player.ctx.resume().catch(() => 0); });
 
 // ---------- transport ----------
 let wake;
@@ -254,12 +269,15 @@ $('undo').onclick = () => store.undo(); $('redo').onclick = () => store.redo(); 
 $('strength').replaceChildren(...STRENGTH.map(([n, v], k) => { const b = h('button', { title: `${n} hits`, ariaLabel: `${n} hits`, onclick: () => { ui.strength = k; [...$('strength').children].forEach((x, q) => press(x, q === k)); } }, h('i', { style: { height: `${Math.round(5 + v * 11)}px` } }), n); press(b, k === ui.strength); return b; }));
 
 player.on('error', toast);
-player.on('state', () => { const on = player.playing; $('play').classList.toggle('on', on); $('play').setAttribute('aria-label', on ? 'Stop' : 'Play'); press($('rec'), player.recording); markPatterns(); if (!on) { wake?.release?.(); wake = null; $('now').textContent = 'Ready'; clearHead(); } if (ui.view === 'song') drawSong(); });
+player.on('state', () => { const on = player.playing; $('play').classList.toggle('on', on); $('play').setAttribute('aria-label', on ? 'Stop' : 'Play'); press($('rec'), player.recording); markPatterns(); if (on) startFrames(); else { wake?.release?.(); wake = null; $('now').textContent = 'Ready'; clearHead(); } if (ui.view === 'song') drawSong(); });
 let lastHead = -1;
 function clearHead() { if (head) head.hidden = true; big.forEach(c => c.classList.remove('now')); roll?.forEach(r => r.line.forEach(c => c.classList.remove('now'))); [...$('leds').children].forEach(x => x.classList.remove('on')); $('meter').style.transform = 'scaleY(0)'; lastHead = -1; }
-let meter = 0;
+let meter = 0, looping = false;
+const meterShown = matchMedia('(min-width:700px)');
+/** The loop sleeps when stopped and between steps: constant redraws make touches wait their turn */
+function startFrames() { if (!looping) { looping = true; requestAnimationFrame(frame); } }
 function frame() {
-  requestAnimationFrame(frame); if (!player.ctx || (!player.playing && !player.visual.length)) return;
+  if (!player.playing && !player.visual.length) { looping = false; return; }
   for (const s of player.due()) {
     if (s.count) { $('now').textContent = `${s.count}…`; continue; } const p = beat().pats[s.pat]; if (!p) continue;
     [...$('leds').children].forEach((x, k) => x.classList.toggle('on', k === (s.j >> 2) % 4)); $('now').textContent = `${p.name} ${(s.j >> 4) + 1}/${p.bars}`;
@@ -271,7 +289,8 @@ function frame() {
     head.hidden = !here; head.style.left = `calc(var(--lab) + (100% - var(--lab))*${k}/16)`;
     if (lastHead >= 0) { big[lastHead]?.classList.remove('now'); roll?.forEach(r => r.line[lastHead].classList.remove('now')); } if (here) { big[k]?.classList.add('now'); roll?.forEach(r => r.line[k].classList.add('now')); } lastHead = here ? k : -1;
   }
-  meter = Math.max(player.level(), meter * .86); $('meter').style.transform = `scaleY(${Math.min(1, meter)})`;
+  if (meterShown.matches) { meter = Math.max(player.level(), meter * .86); $('meter').style.transform = `scaleY(${Math.min(1, meter)})`; }
+  const gap = meterShown.matches || document.hidden ? 0 : player.nextIn() - 12; if (gap > 8) setTimeout(() => requestAnimationFrame(frame), gap); else requestAnimationFrame(frame);
 }
 
 // ---------- sound browser ----------
@@ -335,7 +354,7 @@ store.onChange(what => {
 (async () => {
   try { await loadUserSounds(); } catch { /* private mode: built-in sounds still work */ }
   let opened = null; try { opened = await fromLink(location.hash); } catch { toast('That share link is damaged'); } if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  if (!opened) store.restoreDraft(); drawGenres(); drawPatterns(); setFollow(true); drawSteps(); drawDesk(); markGenre(); show('steps'); drawMeta(); if (opened) { store.replace(opened); toast(`${beat().name} opened from a link`); } player.ready(); requestAnimationFrame(frame);
+  if (!opened) store.restoreDraft(); drawGenres(); drawPatterns(); setFollow(true); drawSteps(); drawDesk(); markGenre(); show('steps'); drawMeta(); if (opened) { store.replace(opened); toast(`${beat().name} opened from a link`); } player.ready();
   const idle = window.requestIdleCallback || (f => setTimeout(f, 1500)); idle(() => { for (const s of KIT.values()) if (!s.melodic) loadSound(s.id).catch(() => 0); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => 0);
 })();
