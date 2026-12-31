@@ -283,7 +283,7 @@ function drawSounds() {
   $('soundList').replaceChildren(...has.filter(s => s.fam === browse.fam).map(s => { const b = h('button.snd', { style: { '--c': color(s.id) }, onclick: () => { browse.id = s.id; [...$('soundList').children].forEach(x => press(x, x === b)); $('useSound').disabled = false; player.audition(s.id, s.melodic && s.base >= 48 ? 12 : 0).catch(() => toast('That sound could not be loaded')); } }, s.name, s.user ? h('span.del', { role: 'button', ariaLabel: `Delete ${s.name}`, onclick: async e => { e.stopPropagation(); if (!confirm(`Delete "${s.name}" from this device?`)) return; try { await removeUserSound(s.id); browse.id = null; drawSounds(); store.changed('load-keep'); } catch { toast('Could not delete it'); } } }, '×') : null); press(b, s.id === browse.id); return b; }));
 }
 $('useSound').onclick = async () => {
-  const id = browse.id, b = beat(); try { await loadSound(id); } catch { toast('That sound could not be loaded'); return; } store.mark();
+  const id = browse.id, b = beat(); $('useSound').disabled = true; try { await loadSound(id); } catch { toast('That sound could not be loaded'); $('useSound').disabled = false; return; } if (!$('soundDlg').open) return; store.mark();
   if (browse.target >= 0) { const was = isTone(browse.target); b.tracks[browse.target].snd = id; if (!was && sound(id).melodic) b.pats.forEach(p => p.d[browse.target].s.forEach((v, j) => { if (v) p.d[browse.target].n[j] ||= [0]; })); ui.sel = browse.target; } else { b.tracks.push(newTrack(id)); b.pats.forEach(p => p.d.push(emptyRow(p.bars))); ui.sel = b.tracks.length - 1; }
   $('soundDlg').close(); store.changed('load-keep');
 };
